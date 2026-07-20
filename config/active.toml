@@ -1,0 +1,20 @@
+[market]
+symbol = "XAUUSD"
+timeframes = ["D1", "H4", "H1", "M15", "M5", "M1"]
+tick_window_seconds = 60
+history_days = 90
+history_limit = 200
+
+[market.candle_counts]
+D1 = 200
+H4 = 400
+H1 = 750
+M15 = 1000
+M5 = 1500
+M1 = 2000
+
+[storage]
+root = "data"
+archive_snapshots = true
+append_history = true
+

@@ -1,0 +1,21 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local reference project used during architecture review.
+transcript-system/
+
+data/raw/*
+data/snapshots/*
+data/rejected/*
+data/logs/*
+!data/raw/.gitkeep
+!data/snapshots/.gitkeep
+!data/rejected/.gitkeep
+!data/logs/.gitkeep
