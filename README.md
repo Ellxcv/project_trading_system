@@ -25,8 +25,10 @@ python -m pip install -e ".[mt5,dev]"
 Copy-Item .env.example .env
 ```
 
-The application does not automatically load `.env`. Set variables in the shell or use a
-process manager. Credentials can be omitted when MT5 is already running and logged in.
+Set the non-secret terminal executable path in `config/active.toml`. Environment variable
+`MT5_TERMINAL_PATH` takes precedence when set. Login credentials can be omitted when MT5 is
+already running and logged in; if credentials are needed, provide them through environment
+variables and never commit them.
 
 ## Usage
 
@@ -50,4 +52,3 @@ python -m mt5_market_engine --help
 - `data/snapshots/history.jsonl`: accepted snapshot history.
 - `data/rejected/`: snapshots rejected by integrity validation.
 - `data/logs/`: runtime logs.
-

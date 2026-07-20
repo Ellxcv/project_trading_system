@@ -1,5 +1,8 @@
+[mt5]
+terminal_path = 'C:\Program Files\XM Global MT5\terminal64.exe'
+
 [market]
-symbol = "XAUUSD"
+symbol = "GOLD.i#"
 timeframes = ["D1", "H4", "H1", "M15", "M5", "M1"]
 tick_window_seconds = 60
 history_days = 90
@@ -17,4 +20,3 @@ M1 = 2000
 root = "data"
 archive_snapshots = true
 append_history = true
-

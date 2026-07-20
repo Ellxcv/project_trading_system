@@ -1,3 +1,8 @@
+[mt5]
+# Non-secret local path. Leave empty to let MetaTrader5 discover the terminal,
+# or override it with the MT5_TERMINAL_PATH environment variable.
+terminal_path = ""
+
 [market]
 symbol = "XAUUSD"
 timeframes = ["D1", "H4", "H1", "M15", "M5", "M1"]
@@ -17,4 +22,3 @@ M1 = 2000
 root = "data"
 archive_snapshots = true
 append_history = true
-

@@ -60,6 +60,7 @@ def load_settings(path: str | Path) -> Settings:
     with config_path.open("rb") as handle:
         raw = tomllib.load(handle)
 
+    mt5_raw = raw.get("mt5", {})
     market_raw = raw.get("market", {})
     storage_raw = raw.get("storage", {})
     symbol = str(market_raw.get("symbol", "XAUUSD")).strip()
@@ -89,7 +90,10 @@ def load_settings(path: str | Path) -> Settings:
             login=login,
             password=os.getenv("MT5_PASSWORD") or None,
             server=os.getenv("MT5_SERVER") or None,
-            terminal_path=os.getenv("MT5_TERMINAL_PATH") or None,
+            terminal_path=(
+                os.getenv("MT5_TERMINAL_PATH")
+                or str(mt5_raw.get("terminal_path", "")).strip()
+                or None
+            ),
         ),
     )
-
