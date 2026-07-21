@@ -55,3 +55,17 @@ WAITING_FOR_RETEST
 
 Visual support/resistance line expiry from the EA is intentionally not part of structural
 invalidation.
+
+## Timeframe roles
+
+| Output | Timeframe | Role |
+|---|---:|---|
+| `higher_timeframe` | H4 | Higher-timeframe context |
+| `external` | H1 | Primary external structure and protected swing |
+| `internal` | M15 | Primary internal transition and reversal confirmation |
+| `short_term` | M5 | Short-term structural evidence for early warning |
+| `micro` | M1 | Fast microstructure context |
+
+M5 also feeds the separate momentum feature. Its structural trend or latest break contributes
+at most one early-warning reason and is intentionally excluded from direct directional-score
+weighting. It cannot replace the M15 sequential BOS required for reversal confirmation.

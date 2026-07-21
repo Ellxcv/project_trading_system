@@ -22,6 +22,7 @@ class WarningConfirmationTests(unittest.TestCase):
             },
             "retest_status": "NOT_RETESTED",
         }
+        self.short_term = {"trend": "BEARISH", "last_event": None, "latest_event": None}
         self.momentum = {
             "direction": "BEARISH",
             "closed_candle_direction": "BEARISH",
@@ -37,6 +38,7 @@ class WarningConfirmationTests(unittest.TestCase):
         warning = detect_early_warning(
             self.external,
             self.internal,
+            self.short_term,
             self.momentum,
             self.health,
             self.score,
@@ -59,6 +61,7 @@ class WarningConfirmationTests(unittest.TestCase):
         warning = detect_early_warning(
             self.external,
             self.internal,
+            self.short_term,
             self.momentum,
             self.health,
             self.score,
@@ -84,6 +87,7 @@ class WarningConfirmationTests(unittest.TestCase):
         warning = detect_early_warning(
             self.external,
             self.internal,
+            self.short_term,
             self.momentum,
             self.health,
             self.score,
@@ -106,6 +110,45 @@ class WarningConfirmationTests(unittest.TestCase):
         )
         self.assertFalse(confirmation["transition_confirmed"])
         self.assertFalse(confirmation["checks"]["directional_score_threshold"])
+
+    def test_short_term_structure_is_one_warning_evidence_source(self) -> None:
+        external = {"trend": "BULLISH", "protected_status": "SAFE"}
+        internal = {"trend": "BULLISH", "last_event": None, "latest_event": None}
+        short_term = {
+            "trend": "BEARISH",
+            "last_event": {"direction": "BEARISH", "type": "CHOCH"},
+            "latest_event": {"direction": "BEARISH", "type": "CHOCH"},
+        }
+        neutral_momentum = {
+            "direction": "NEUTRAL",
+            "velocity_atr": 0.0,
+            "bearish_displacement_count": 0,
+            "bullish_displacement_count": 0,
+        }
+        warning = detect_early_warning(
+            external,
+            internal,
+            short_term,
+            neutral_momentum,
+            {"status": "HEALTHY"},
+            {"total": 0.0, "closed_candle_total": 0.0},
+            self.settings,
+        )
+        self.assertFalse(warning["active"])
+
+        neutral_momentum["direction"] = "BEARISH"
+        neutral_momentum["velocity_atr"] = -0.8
+        warning = detect_early_warning(
+            external,
+            internal,
+            short_term,
+            neutral_momentum,
+            {"status": "HEALTHY"},
+            {"total": -2.0, "closed_candle_total": -2.0},
+            self.settings,
+        )
+        self.assertTrue(warning["active"])
+        self.assertIn("short-term bearish choch confirmed", warning["reasons"])
 
 
 if __name__ == "__main__":
