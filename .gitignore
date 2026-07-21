@@ -7,6 +7,7 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+.runtime/
 
 # Local reference project used during architecture review.
 transcript-system/
@@ -17,8 +18,10 @@ data/snapshots/*
 data/rejected/*
 data/logs/*
 data/analysis/*
+data/chatgpt_handoff/*
 !data/raw/.gitkeep
 !data/snapshots/.gitkeep
 !data/rejected/.gitkeep
 !data/logs/.gitkeep
 !data/analysis/.gitkeep
+!data/chatgpt_handoff/.gitkeep

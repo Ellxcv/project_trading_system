@@ -12,6 +12,8 @@ from .collectors import collect_snapshot
 from .config import load_settings
 from .engine import analyze_market_context, replay_market_context
 from .exceptions import MarketEngineError, SnapshotValidationError
+from .handoff.browser import ChatGPTWebSender
+from .handoff.service import WebWatchService
 from .mt5 import MT5Connection
 from .storage import AnalysisStore, SnapshotStore
 from .utils.logging import configure_logging
@@ -66,6 +68,14 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("--config", default="config/active.toml")
     replay.add_argument("--snapshot", type=Path, default=Path("data/snapshots/latest.json"))
     replay.add_argument("--bars", type=int, default=50)
+
+    web_login = subparsers.add_parser("web-login")
+    web_login.add_argument("--config", default="config/active.toml")
+
+    web_watch = subparsers.add_parser("web-watch")
+    web_watch.add_argument("--config", default="config/active.toml")
+    web_watch.add_argument("--dry-run", action="store_true")
+    web_watch.add_argument("--once", action="store_true")
     return parser
 
 
@@ -159,6 +169,33 @@ def run_replay(config_path: str, snapshot_path: Path, bars: int) -> int:
     return 0
 
 
+def run_web_login(config_path: str) -> int:
+    settings = load_settings(config_path)
+    configure_logging(settings.storage.root)
+    with ChatGPTWebSender(settings.chatgpt_handoff) as sender:
+        sender.login()
+    print("ChatGPT browser profile ready.")
+    return 0
+
+
+def run_web_watch(config_path: str, dry_run: bool, once: bool) -> int:
+    settings = load_settings(config_path)
+    configure_logging(settings.storage.root)
+    service = WebWatchService(settings, dry_run=dry_run)
+    if once:
+        analysis = service.run_once()
+        print(
+            "Web watch cycle complete | "
+            f"state={analysis['market_state']['current']} | "
+            f"warning={analysis['warning']['action']}"
+        )
+        if service.sender is not None:
+            service.sender.close()
+        return 0
+    service.run_forever()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -172,6 +209,10 @@ def main(argv: list[str] | None = None) -> int:
             return run_analyze(args.config, args.snapshot, args.stateless)
         if args.command == "replay":
             return run_replay(args.config, args.snapshot, args.bars)
+        if args.command == "web-login":
+            return run_web_login(args.config)
+        if args.command == "web-watch":
+            return run_web_watch(args.config, args.dry_run, args.once)
     except (MarketEngineError, OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1

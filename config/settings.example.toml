@@ -82,3 +82,24 @@ transition_persistence_bars = 3
 recovery_persistence_bars = 2
 warning_pressure_count = 2
 confirmation_momentum_bars = 2
+
+[chatgpt_handoff]
+# Browser automation sends prompts only; it never extracts ChatGPT responses.
+poll_seconds = 60
+heartbeat_minutes = 15
+minimum_send_interval_seconds = 60
+chat_rotation_minutes = 240
+max_messages_per_chat = 30
+payload_mode = "focused"
+include_recent_pivots = 5
+include_recent_events = 5
+include_raw_candles = false
+chatgpt_url = "https://chatgpt.com/"
+# Use "chrome" for installed Google Chrome, "msedge" for Edge, or "chromium" for Playwright.
+browser_channel = "chromium"
+# Dedicated ignored profile. Do not point this at your normal browser profile.
+browser_profile_dir = ".runtime/chatgpt-browser-profile"
+browser_headless = false
+send_timeout_seconds = 30
+maximum_market_data_age_minutes = 15
+maximum_prompt_characters = 60000

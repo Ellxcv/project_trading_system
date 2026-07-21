@@ -19,6 +19,8 @@ and transition confirmation—not direct signals or order execution.
 - Measure actual momentum, displacement, efficiency, and trend health.
 - Produce an explainable directional score and multi-stage market state.
 - Persist hysteresis without counting repeated analysis of the same closed candle.
+- Build focused ChatGPT Web handoff prompts on material changes or a 15-minute heartbeat.
+- Queue and send prompts through a dedicated Playwright profile without extracting responses.
 
 ## Setup
 
@@ -46,6 +48,7 @@ mt5-market-engine snapshot --config config/active.toml
 mt5-market-engine validate data/snapshots/latest.json
 mt5-market-engine analyze --config config/active.toml
 mt5-market-engine replay --config config/active.toml --bars 50
+mt5-market-engine web-watch --config config/active.toml --dry-run --once
 ```
 
 Without installation:
@@ -66,6 +69,27 @@ python -m mt5_market_engine --help
 - `data/analysis/history.jsonl`: analysis history, deduplicated by snapshot ID.
 - `data/analysis/state/`: persistent hysteresis state per symbol.
 - `data/analysis/replay/`: closed-candle historical state replay reports.
+- `data/chatgpt_handoff/`: focused prompts, delivery state, and persistent outbox.
+
+## ChatGPT Web handoff
+
+The optional browser workflow sends self-contained prompts to ChatGPT Web but does not read or
+extract responses. Install it separately, initialize a dedicated browser profile, validate with
+dry-run, and then start the watcher:
+
+```powershell
+python -m pip install -e ".[mt5,dev,web]"
+python -m playwright install chromium
+mt5-market-engine web-login --config config/active.toml
+mt5-market-engine web-watch --config config/active.toml --dry-run --once
+mt5-market-engine web-watch --config config/active.toml
+```
+
+`config/active.toml` uses the installed Google Chrome through `browser_channel = "chrome"` and
+keeps its automation session separate under `.runtime/chatgpt-chrome-profile`.
+
+See [`docs/chatgpt-web-handoff.md`](docs/chatgpt-web-handoff.md) for dispatch rules, browser
+safety boundaries, outbox behavior, and recovery procedures.
 
 ## Runtime sequence
 
