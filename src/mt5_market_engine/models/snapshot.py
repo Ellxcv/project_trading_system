@@ -12,6 +12,8 @@ class SnapshotMeta:
     collector_version: str
     collected_at_utc: datetime
     symbol: str
+    collected_at_server: datetime | None = None
+    broker_utc_offset_minutes: int = 0
     terminal_name: str | None = None
     company: str | None = None
     server: str | None = None
@@ -31,4 +33,3 @@ class MarketSnapshot:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
-

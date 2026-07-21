@@ -1,13 +1,17 @@
 # Architecture
 
 ```text
-CLI -> MT5 connection -> snapshot collector -> schema -> validation -> storage
-                                                       |              |
-                                                       | invalid      | valid
-                                                       v              v
-                                                   rejected/      latest + history
+MT5 -> collector -> UTC normalization -> validation -> accepted snapshot
+                                                       |
+                                                       v
+identity + volatility + structure + momentum + trend health
+                                                       |
+                                                       v
+directional score -> early warning -> confirmation -> state classifier
+                                                       |
+                                                       v
+                                      persistent hysteresis + explainable output
 ```
 
-Phase 1 deliberately has no feature, signal, risk-decision, or execution module.
-Those layers will consume accepted snapshots through stable schemas later.
-
+Collection, features, classification, and persistence remain separate. The final execution
+object explicitly reports `analysis_only=true` and cannot send an order.

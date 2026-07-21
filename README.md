@@ -1,7 +1,8 @@
 # MT5 Market Context Engine
 
-Phase 1 of an explainable, multi-timeframe market-context pipeline for MetaTrader 5.
-The current scope is data collection and integrity validation, not signals or order execution.
+An explainable, multi-timeframe market-context pipeline for MetaTrader 5. The current scope is
+validated data collection, feature engineering, market-state classification, early warnings,
+and transition confirmation—not direct signals or order execution.
 
 ## Current capabilities
 
@@ -11,6 +12,10 @@ The current scope is data collection and integrity validation, not signals or or
 - Collect account state, open positions, pending orders, and recent deals.
 - Validate timestamp awareness, candle ordering, duplicate bars, OHLC integrity, and spread.
 - Write `latest.json` atomically and append an immutable JSONL history.
+- Detect ATR-adaptive confirmed swings, structure events, and protected swings.
+- Measure actual momentum, displacement, efficiency, and trend health.
+- Produce an explainable directional score and multi-stage market state.
+- Persist hysteresis without counting repeated analysis of the same closed candle.
 
 ## Setup
 
@@ -36,6 +41,8 @@ variables and never commit them.
 mt5-market-engine check --config config/active.toml
 mt5-market-engine snapshot --config config/active.toml
 mt5-market-engine validate data/snapshots/latest.json
+mt5-market-engine analyze --config config/active.toml
+mt5-market-engine replay --config config/active.toml --bars 50
 ```
 
 Without installation:
@@ -52,3 +59,18 @@ python -m mt5_market_engine --help
 - `data/snapshots/history.jsonl`: accepted snapshot history.
 - `data/rejected/`: snapshots rejected by integrity validation.
 - `data/logs/`: runtime logs.
+- `data/analysis/latest.json`: latest explainable market context.
+- `data/analysis/history.jsonl`: analysis history, deduplicated by snapshot ID.
+- `data/analysis/state/`: persistent hysteresis state per symbol.
+- `data/analysis/replay/`: closed-candle historical state replay reports.
+
+## Runtime sequence
+
+```powershell
+mt5-market-engine snapshot --config config/active.toml
+mt5-market-engine analyze --config config/active.toml
+```
+
+`broker_utc_offset_minutes` in the market configuration normalizes broker wall-clock timestamps
+to UTC. Review it when the broker changes daylight-saving time. A wrong offset is rejected when
+it places ticks or candles in the future.

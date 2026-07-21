@@ -37,13 +37,22 @@ def validate_candle_set(timeframe: str, data: dict[str, Any], collected_at: date
         errors.append(f"candles.{timeframe} is not ordered oldest to newest")
     if len(timestamps) != len(set(timestamps)):
         errors.append(f"candles.{timeframe} contains duplicate timestamps")
+    duration = timedelta(seconds=TIMEFRAME_SECONDS[timeframe])
+    tolerance = timedelta(seconds=2)
+    for index, timestamp in enumerate(timestamps):
+        if timestamp + duration > collected_at + tolerance:
+            errors.append(
+                f"candles.{timeframe}.closed_candles[{index}] closes after collection time"
+            )
 
     forming = data.get("forming_candle")
     if forming is not None:
         timestamp = forming.get("timestamp_utc")
         if not isinstance(timestamp, datetime) or timestamp.tzinfo is None:
             errors.append(f"candles.{timeframe}.forming_candle timestamp must be timezone-aware")
-        elif timestamp + timedelta(seconds=TIMEFRAME_SECONDS[timeframe]) <= collected_at:
-            errors.append(f"candles.{timeframe}.forming_candle is already closed")
+        else:
+            if timestamp > collected_at + tolerance:
+                errors.append(f"candles.{timeframe}.forming_candle starts in the future")
+            if timestamp + duration <= collected_at:
+                errors.append(f"candles.{timeframe}.forming_candle is already closed")
     return errors
-

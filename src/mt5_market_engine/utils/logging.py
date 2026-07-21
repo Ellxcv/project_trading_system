@@ -17,4 +17,3 @@ def configure_logging(data_root: Path, verbose: bool = False) -> None:
         handlers=handlers,
         force=True,
     )
-

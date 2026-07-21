@@ -7,6 +7,7 @@ timeframes = ["D1", "H4", "H1", "M15", "M5", "M1"]
 tick_window_seconds = 60
 history_days = 90
 history_limit = 200
+broker_utc_offset_minutes = 180
 
 [market.candle_counts]
 D1 = 200
@@ -20,3 +21,37 @@ M1 = 2000
 root = "data"
 archive_snapshots = true
 append_history = true
+
+[features]
+atr_period = 14
+volatility_lookback = 100
+volatility_low_percentile = 0.25
+volatility_high_percentile = 0.75
+volatility_extreme_percentile = 0.90
+momentum_lookback = 5
+acceleration_lookback = 5
+efficiency_lookback = 10
+displacement_window = 5
+displacement_body_ratio = 0.65
+displacement_atr_ratio = 1.20
+velocity_strong_atr = 1.0
+
+[structure]
+external_timeframe = "H1"
+context_timeframe = "H4"
+internal_timeframe = "M15"
+momentum_timeframe = "M5"
+execution_timeframe = "M1"
+pivot_left_bars = 3
+pivot_right_bars = 3
+min_prominence_atr = 0.50
+break_buffer_atr = 0.05
+protected_warning_atr = 1.0
+
+[engine]
+transition_entry_score = 5.0
+transition_exit_score = 1.0
+transition_persistence_bars = 3
+recovery_persistence_bars = 2
+warning_pressure_count = 2
+confirmation_momentum_bars = 2

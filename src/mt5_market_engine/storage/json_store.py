@@ -48,12 +48,18 @@ class SnapshotStore:
         latest = self.snapshot_dir / "latest.json"
         self._write_json(latest, data)
         if self.archive_snapshots:
-            self._write_json(self.snapshot_dir / "archive" / f"{snapshot.meta.snapshot_id}.json", data)
+            self._write_json(
+                self.snapshot_dir / "archive" / f"{snapshot.meta.snapshot_id}.json", data
+            )
         if self.append_history:
             history = self.snapshot_dir / "history.jsonl"
             history.parent.mkdir(parents=True, exist_ok=True)
             with history.open("a", encoding="utf-8", newline="\n") as handle:
-                handle.write(json.dumps(data, default=json_default, ensure_ascii=False, separators=(",", ":")))
+                handle.write(
+                    json.dumps(
+                        data, default=json_default, ensure_ascii=False, separators=(",", ":")
+                    )
+                )
                 handle.write("\n")
         return latest
 
@@ -62,4 +68,3 @@ class SnapshotStore:
         path = self.rejected_dir / f"{snapshot.meta.snapshot_id}.json"
         self._write_json(path, payload)
         return path
-

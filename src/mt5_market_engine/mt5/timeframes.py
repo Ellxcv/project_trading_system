@@ -23,4 +23,3 @@ def resolve_timeframe(mt5: object, name: str) -> int:
     if attribute is None:
         raise ValueError(f"Unsupported timeframe: {name}")
     return int(getattr(mt5, attribute))
-

@@ -23,13 +23,28 @@ def candle(timestamp: datetime) -> dict:
 
 def snapshot() -> MarketSnapshot:
     return MarketSnapshot(
-        meta=SnapshotMeta("test", "1.0.0", "0.1.0", NOW, "XAUUSD"),
+        meta=SnapshotMeta(
+            "test",
+            "1.1.0",
+            "0.2.0",
+            NOW,
+            "XAUUSD",
+            collected_at_server=NOW,
+        ),
         symbol_specification={"point": 0.01},
-        current_tick={"bid": 2400.0, "ask": 2400.2, "spread_price": 0.2},
+        current_tick={
+            "time_utc": NOW,
+            "bid": 2400.0,
+            "ask": 2400.2,
+            "spread_price": 0.2,
+        },
         tick_summary={},
         candles={
             "M1": {
-                "closed_candles": [candle(NOW - timedelta(minutes=2)), candle(NOW - timedelta(minutes=1))],
+                "closed_candles": [
+                    candle(NOW - timedelta(minutes=2)),
+                    candle(NOW - timedelta(minutes=1)),
+                ],
                 "forming_candle": candle(NOW.replace(second=0)),
             }
         },
@@ -50,7 +65,12 @@ class SnapshotValidationTests(unittest.TestCase):
         self.assertTrue(any("duplicate" in error for error in errors))
         self.assertTrue(any("below bid" in error for error in errors))
 
+    def test_rejects_unnormalized_future_broker_timestamp(self) -> None:
+        value = snapshot()
+        value.current_tick["time_utc"] = NOW + timedelta(hours=3)
+        errors = validate_snapshot(value, "XAUUSD")
+        self.assertTrue(any("broker UTC offset" in error for error in errors))
+
 
 if __name__ == "__main__":
     unittest.main()
-

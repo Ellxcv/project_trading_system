@@ -10,6 +10,7 @@ from ..exceptions import CollectionError
 from ..models import MarketSnapshot, SnapshotMeta
 from ..mt5.account_data import collect_account
 from ..mt5.market_data import (
+    broker_timezone,
     collect_candles,
     collect_current_tick,
     collect_symbol_specification,
@@ -24,6 +25,7 @@ def collect_snapshot(mt5: Any, settings: Settings, now: datetime | None = None) 
         raise CollectionError("Collection time must be timezone-aware")
     collected_at = collected_at.astimezone(timezone.utc)
     symbol = settings.market.symbol
+    broker_offset = settings.market.broker_utc_offset_minutes
 
     terminal = mt5.terminal_info()
     if terminal is None:
@@ -34,7 +36,12 @@ def collect_snapshot(mt5: Any, settings: Settings, now: datetime | None = None) 
     point = float(specification.get("point") or 0.0)
     candles = {
         timeframe: collect_candles(
-            mt5, symbol, timeframe, settings.market.candle_counts[timeframe], collected_at
+            mt5,
+            symbol,
+            timeframe,
+            settings.market.candle_counts[timeframe],
+            collected_at,
+            broker_offset,
         )
         for timeframe in settings.market.timeframes
     }
@@ -42,23 +49,31 @@ def collect_snapshot(mt5: Any, settings: Settings, now: datetime | None = None) 
     return MarketSnapshot(
         meta=SnapshotMeta(
             snapshot_id=f"{symbol}_{stamp}_{uuid4().hex[:8]}",
-            schema_version="1.0.0",
+            schema_version="1.1.0",
             collector_version=__version__,
             collected_at_utc=collected_at,
             symbol=symbol,
+            collected_at_server=collected_at.astimezone(broker_timezone(broker_offset)),
+            broker_utc_offset_minutes=broker_offset,
             terminal_name=terminal_raw.get("name"),
             company=terminal_raw.get("company") or account.get("company"),
             server=account.get("server"),
         ),
         symbol_specification=specification,
-        current_tick=collect_current_tick(mt5, symbol, point),
-        tick_summary=collect_tick_summary(mt5, symbol, collected_at, settings.market.tick_window_seconds),
+        current_tick=collect_current_tick(mt5, symbol, point, broker_offset),
+        tick_summary=collect_tick_summary(
+            mt5, symbol, collected_at, settings.market.tick_window_seconds
+        ),
         candles=candles,
         account=account,
-        positions=collect_positions(mt5, symbol),
-        pending_orders=collect_orders(mt5, symbol),
+        positions=collect_positions(mt5, symbol, broker_offset),
+        pending_orders=collect_orders(mt5, symbol, broker_offset),
         recent_deals=collect_recent_deals(
-            mt5, symbol, collected_at, settings.market.history_days, settings.market.history_limit
+            mt5,
+            symbol,
+            collected_at,
+            settings.market.history_days,
+            settings.market.history_limit,
+            broker_offset,
         ),
     )
-

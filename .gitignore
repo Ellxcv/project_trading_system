@@ -15,7 +15,9 @@ data/raw/*
 data/snapshots/*
 data/rejected/*
 data/logs/*
+data/analysis/*
 !data/raw/.gitkeep
 !data/snapshots/.gitkeep
 !data/rejected/.gitkeep
 !data/logs/.gitkeep
+!data/analysis/.gitkeep

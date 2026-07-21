@@ -2,9 +2,9 @@
 
 ## Current scope
 
-The project is analysis-only. Phase 1 collects and validates reproducible MT5
-snapshots. Do not add order execution or trading signals unless the user
-explicitly expands the scope.
+The project is analysis-only. Phase 1 collects validated MT5 snapshots; Phase 2/3 derives
+explainable features and persistent market states. Do not add order execution or direct trade
+signals unless the user explicitly expands the scope.
 
 ## Invariants
 
@@ -18,6 +18,9 @@ explicitly expands the scope.
 8. Persist only validated snapshots as `latest.json`.
 9. Treat archived snapshots and approved calibration reports as immutable evidence.
 10. Every schema or validation change requires a corresponding test.
+11. Forming candles and live ticks may raise warnings but cannot confirm a state transition.
+12. Opposite continuation states must pass through a transition state.
+13. Hysteresis persistence advances only when a new closed momentum candle appears.
 
 ## Required verification
 
@@ -28,4 +31,3 @@ python -m unittest discover -s tests/unit -v
 $env:PYTHONPATH = "src"
 python -m mt5_market_engine --help
 ```
-

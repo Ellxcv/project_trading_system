@@ -12,11 +12,32 @@ def collect_account(mt5: Any) -> dict[str, Any]:
         raise CollectionError(f"No account information: {mt5.last_error()}")
     raw = namedtuple_dict(account)
     keys = (
-        "login", "trade_mode", "leverage", "limit_orders", "margin_so_mode", "trade_allowed",
-        "trade_expert", "margin_mode", "currency_digits", "balance", "credit", "profit",
-        "equity", "margin", "margin_free", "margin_level", "margin_so_call", "margin_so_so",
-        "margin_initial", "margin_maintenance", "assets", "liabilities", "commission_blocked",
-        "name", "server", "currency", "company",
+        "login",
+        "trade_mode",
+        "leverage",
+        "limit_orders",
+        "margin_so_mode",
+        "trade_allowed",
+        "trade_expert",
+        "margin_mode",
+        "currency_digits",
+        "balance",
+        "credit",
+        "profit",
+        "equity",
+        "margin",
+        "margin_free",
+        "margin_level",
+        "margin_so_call",
+        "margin_so_so",
+        "margin_initial",
+        "margin_maintenance",
+        "assets",
+        "liabilities",
+        "commission_blocked",
+        "name",
+        "server",
+        "currency",
+        "company",
     )
     return {key: raw.get(key) for key in keys}
-

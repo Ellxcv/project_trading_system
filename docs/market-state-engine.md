@@ -1,0 +1,52 @@
+# Market State Engine
+
+## State taxonomy
+
+```text
+BULLISH_CONTINUATION
+BULLISH_PULLBACK
+TRANSITION_TO_BEARISH
+BEARISH_CONTINUATION
+BEARISH_PULLBACK
+TRANSITION_TO_BULLISH
+RANGE
+UNCERTAIN
+```
+
+H4 provides higher-timeframe context, H1 external structure, M15 internal structure, M5 actual
+momentum, and M1 microstructure. A state is context, not an entry signal.
+
+## Feature groups
+
+- Volatility: Wilder ATR and rolling percentile regime.
+- Structure: confirmed ATR-adaptive pivots, BOS/CHOCH, retest, and protected swing status.
+- Momentum: ATR-normalized velocity, acceleration, efficiency ratio, displacement, and ticks.
+- Trend health: impulse weakening, pullback deepening, failed continuation/breakout, and opposing
+  internal pressure.
+- Directional score: bounded contribution from external/internal structure, current momentum,
+  trend health, market location, and tick pressure.
+
+All baseline thresholds are configuration values and require historical calibration.
+
+## Warning versus confirmation
+
+Early warning can disable new positions following the old trend but never authorizes the
+opposite setup. Confirmation additionally requires internal structure break, aligned persistent
+momentum, a held retest or broken protected swing, and the directional-score threshold.
+
+`ALLOW_BUY_SETUP` or `ALLOW_SELL_SETUP` only permits a future setup layer to search for a trigger.
+It does not place or recommend an immediate order.
+
+## Hysteresis
+
+- Transition entry and exit thresholds differ.
+- Candidate persistence counts only new closed M5 bars.
+- Repeated polling of one snapshot does not advance persistence.
+- Opposite continuation states must pass through a transition state.
+- State is persisted per symbol so application restarts do not erase context.
+
+## Replay
+
+Historical replay walks forward on closed M5 bars, rebuilds the available multi-timeframe
+windows at each evaluation time, removes live tick imbalance, and passes the prior state into
+the next step. This prevents future-candle and current-tick leakage while testing state changes.

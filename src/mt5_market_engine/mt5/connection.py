@@ -44,4 +44,3 @@ class MT5Connection:
     def __exit__(self, exc_type: object, exc: object, traceback: object) -> None:
         if self.mt5 is not None:
             self.mt5.shutdown()
-
