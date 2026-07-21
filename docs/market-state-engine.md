@@ -13,8 +13,9 @@ RANGE
 UNCERTAIN
 ```
 
-H4 provides higher-timeframe context, H1 external structure, M15 internal structure, M5 actual
-momentum, and M1 microstructure. A state is context, not an entry signal.
+H4 provides higher-timeframe context, H1 external structure, M15 internal structure, M5
+short-term structure plus actual momentum, and M1 microstructure. A state is context, not an
+entry signal.
 
 ## Feature groups
 
@@ -28,6 +29,10 @@ momentum, and M1 microstructure. A state is context, not an entry signal.
   trend health, market location, and tick pressure.
 
 All baseline thresholds are configuration values and require historical calibration.
+
+M5 structure and M5 momentum remain independent evidence. Short-term structure contributes at
+most one warning reason, has no direct directional-score weight, and cannot confirm a primary
+reversal without the required M15 sequential BOS.
 
 ## Warning versus confirmation
 

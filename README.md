@@ -12,7 +12,8 @@ and transition confirmation—not direct signals or order execution.
 - Collect account state, open positions, pending orders, and recent deals.
 - Validate timestamp awareness, candle ordering, duplicate bars, OHLC integrity, and spread.
 - Write `latest.json` atomically and append an immutable JSONL history.
-- Detect EA-compatible, timeframe-specific confirmed pivots with optional ATR prominence.
+- Detect EA-compatible, timeframe-specific confirmed pivots with optional ATR prominence,
+  including separate M5 short-term structure and momentum views.
 - Label HH/HL/LH/LL/EH/EL and process BOS/CHOCH sequentially.
 - Track liquidity sweeps, retest lifecycle, failed breakouts, and protected swings.
 - Measure actual momentum, displacement, efficiency, and trend health.

@@ -8,6 +8,7 @@ from ..config import EngineSettings
 def detect_early_warning(
     external: dict[str, Any],
     internal: dict[str, Any],
+    short_term: dict[str, Any],
     momentum: dict[str, Any],
     trend_health: dict[str, Any],
     directional_score: dict[str, Any],
@@ -33,6 +34,35 @@ def detect_early_warning(
         bearish_reasons.append("repeated bearish displacement")
     if momentum.get("bullish_displacement_count", 0) >= 2:
         bullish_reasons.append("repeated bullish displacement")
+
+    # M5 structure and M5 momentum are separate evidence derived from the same candles.
+    # Contribute at most one structural reason so an M5 trend and its break event cannot
+    # independently satisfy the warning pressure threshold.
+    short_term_event = short_term.get("last_event") or {}
+    short_term_latest = short_term.get("latest_event") or {}
+    event = (
+        short_term_latest
+        if short_term_latest.get("type") in {"CHOCH", "BOS", "SWEEP"}
+        else short_term_event
+    )
+    short_term_direction = None
+    short_term_reason = None
+    event_direction = event.get("direction")
+    if event_direction in {"BULLISH", "BEARISH"} and event.get("type") in {"CHOCH", "BOS"}:
+        short_term_direction = event_direction
+        event_name = str(event["type"]).lower()
+        short_term_reason = f"short-term {event_direction.lower()} {event_name} confirmed"
+    elif event_direction in {"BULLISH", "BEARISH"} and event.get("type") == "SWEEP":
+        short_term_direction = event_direction
+        short_term_reason = f"short-term {event_direction.lower()} liquidity sweep"
+    elif short_term.get("trend") in {"BULLISH", "BEARISH"}:
+        short_term_direction = short_term["trend"]
+        short_term_reason = f"short-term structure {short_term_direction.lower()}"
+    if short_term_direction == "BEARISH" and short_term_reason:
+        bearish_reasons.append(short_term_reason)
+    elif short_term_direction == "BULLISH" and short_term_reason:
+        bullish_reasons.append(short_term_reason)
+
     internal_break = internal.get("last_event") or {}
     if internal_break.get("type") == "CHOCH":
         if internal_break.get("direction") == "BEARISH":
