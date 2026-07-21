@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import os
 import tomllib
+from urllib.parse import urlparse
 
 from .exceptions import ConfigurationError
 
@@ -100,6 +101,26 @@ class EngineSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class ChatGPTHandoffSettings:
+    poll_seconds: int = 60
+    heartbeat_minutes: int = 15
+    minimum_send_interval_seconds: int = 60
+    chat_rotation_minutes: int = 240
+    max_messages_per_chat: int = 30
+    payload_mode: str = "focused"
+    include_recent_pivots: int = 5
+    include_recent_events: int = 5
+    include_raw_candles: bool = False
+    chatgpt_url: str = "https://chatgpt.com/"
+    browser_channel: str = "chromium"
+    browser_profile_dir: Path = Path(".runtime/chatgpt-browser-profile")
+    browser_headless: bool = False
+    send_timeout_seconds: int = 30
+    maximum_market_data_age_minutes: int = 15
+    maximum_prompt_characters: int = 60000
+
+
+@dataclass(frozen=True, slots=True)
 class Credentials:
     login: int | None = None
     password: str | None = None
@@ -115,6 +136,7 @@ class Settings:
     features: FeatureSettings = field(default_factory=FeatureSettings)
     structure: StructureSettings = field(default_factory=StructureSettings)
     engine: EngineSettings = field(default_factory=EngineSettings)
+    chatgpt_handoff: ChatGPTHandoffSettings = field(default_factory=ChatGPTHandoffSettings)
 
 
 def _positive_int(value: object, name: str) -> int:
@@ -151,6 +173,7 @@ def load_settings(path: str | Path) -> Settings:
     structure_raw = raw.get("structure", {})
     pivots_raw = structure_raw.get("pivots", {})
     engine_raw = raw.get("engine", {})
+    handoff_raw = raw.get("chatgpt_handoff", {})
     symbol = str(market_raw.get("symbol", "XAUUSD")).strip()
     timeframes = tuple(str(item).upper() for item in market_raw.get("timeframes", DEFAULT_COUNTS))
     counts_raw = market_raw.get("candle_counts", DEFAULT_COUNTS)
@@ -176,6 +199,21 @@ def load_settings(path: str | Path) -> Settings:
                 f"structure.pivots.{timeframe}.right_bars",
             ),
         )
+    payload_mode = str(handoff_raw.get("payload_mode", "focused")).strip().lower()
+    if payload_mode not in {"focused", "full_analysis"}:
+        raise ConfigurationError(
+            "chatgpt_handoff.payload_mode must be 'focused' or 'full_analysis'"
+        )
+    chatgpt_url = str(handoff_raw.get("chatgpt_url", "https://chatgpt.com/")).strip()
+    parsed_chatgpt_url = urlparse(chatgpt_url)
+    if parsed_chatgpt_url.scheme != "https" or parsed_chatgpt_url.hostname != "chatgpt.com":
+        raise ConfigurationError("chatgpt_handoff.chatgpt_url must use https://chatgpt.com")
+    browser_channel = str(handoff_raw.get("browser_channel", "chromium")).strip().lower()
+    if browser_channel not in {"chromium", "chrome", "msedge"}:
+        raise ConfigurationError(
+            "chatgpt_handoff.browser_channel must be chromium, chrome, or msedge"
+        )
+
     return Settings(
         market=MarketSettings(
             symbol=symbol,
@@ -317,6 +355,55 @@ def load_settings(path: str | Path) -> Settings:
             confirmation_momentum_bars=_positive_int(
                 engine_raw.get("confirmation_momentum_bars", 2),
                 "engine.confirmation_momentum_bars",
+            ),
+        ),
+        chatgpt_handoff=ChatGPTHandoffSettings(
+            poll_seconds=_positive_int(
+                handoff_raw.get("poll_seconds", 60), "chatgpt_handoff.poll_seconds"
+            ),
+            heartbeat_minutes=_positive_int(
+                handoff_raw.get("heartbeat_minutes", 15),
+                "chatgpt_handoff.heartbeat_minutes",
+            ),
+            minimum_send_interval_seconds=_positive_int(
+                handoff_raw.get("minimum_send_interval_seconds", 60),
+                "chatgpt_handoff.minimum_send_interval_seconds",
+            ),
+            chat_rotation_minutes=_positive_int(
+                handoff_raw.get("chat_rotation_minutes", 240),
+                "chatgpt_handoff.chat_rotation_minutes",
+            ),
+            max_messages_per_chat=_positive_int(
+                handoff_raw.get("max_messages_per_chat", 30),
+                "chatgpt_handoff.max_messages_per_chat",
+            ),
+            payload_mode=payload_mode,
+            include_recent_pivots=_positive_int(
+                handoff_raw.get("include_recent_pivots", 5),
+                "chatgpt_handoff.include_recent_pivots",
+            ),
+            include_recent_events=_positive_int(
+                handoff_raw.get("include_recent_events", 5),
+                "chatgpt_handoff.include_recent_events",
+            ),
+            include_raw_candles=bool(handoff_raw.get("include_raw_candles", False)),
+            chatgpt_url=chatgpt_url,
+            browser_channel=browser_channel,
+            browser_profile_dir=Path(
+                handoff_raw.get("browser_profile_dir", ".runtime/chatgpt-browser-profile")
+            ),
+            browser_headless=bool(handoff_raw.get("browser_headless", False)),
+            send_timeout_seconds=_positive_int(
+                handoff_raw.get("send_timeout_seconds", 30),
+                "chatgpt_handoff.send_timeout_seconds",
+            ),
+            maximum_market_data_age_minutes=_positive_int(
+                handoff_raw.get("maximum_market_data_age_minutes", 15),
+                "chatgpt_handoff.maximum_market_data_age_minutes",
+            ),
+            maximum_prompt_characters=_positive_int(
+                handoff_raw.get("maximum_prompt_characters", 60000),
+                "chatgpt_handoff.maximum_prompt_characters",
             ),
         ),
     )

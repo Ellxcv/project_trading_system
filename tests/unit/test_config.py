@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from mt5_market_engine.config import StructureSettings, load_settings
+from mt5_market_engine.exceptions import ConfigurationError
 
 
 class ConfigTests(unittest.TestCase):
@@ -42,6 +43,59 @@ class ConfigTests(unittest.TestCase):
             with patch.dict(os.environ, {"MT5_TERMINAL_PATH": "C:/env/terminal64.exe"}, clear=True):
                 settings = load_settings(path)
         self.assertEqual(settings.credentials.terminal_path, "C:/env/terminal64.exe")
+
+    def test_loads_chatgpt_handoff_settings(self) -> None:
+        content = b"""[market]
+timeframes=["M1"]
+[market.candle_counts]
+M1=25
+[chatgpt_handoff]
+heartbeat_minutes=15
+payload_mode="focused"
+include_recent_pivots=7
+browser_channel="chrome"
+browser_profile_dir=".runtime/test-profile"
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.toml"
+            path.write_bytes(content)
+            settings = load_settings(path)
+        self.assertEqual(settings.chatgpt_handoff.heartbeat_minutes, 15)
+        self.assertEqual(settings.chatgpt_handoff.include_recent_pivots, 7)
+        self.assertEqual(settings.chatgpt_handoff.maximum_prompt_characters, 60000)
+        self.assertEqual(settings.chatgpt_handoff.browser_channel, "chrome")
+        self.assertEqual(
+            settings.chatgpt_handoff.browser_profile_dir,
+            Path(".runtime/test-profile"),
+        )
+
+    def test_rejects_untrusted_chatgpt_hostname(self) -> None:
+        content = b"""[market]
+timeframes=["M1"]
+[market.candle_counts]
+M1=25
+[chatgpt_handoff]
+chatgpt_url="https://chatgpt.com.example.invalid/"
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.toml"
+            path.write_bytes(content)
+            with self.assertRaises(ConfigurationError):
+                load_settings(path)
+
+    def test_rejects_unknown_browser_channel(self) -> None:
+        content = b"""[market]
+timeframes=["M1"]
+[market.candle_counts]
+M1=25
+[chatgpt_handoff]
+browser_channel="unknown-browser"
+"""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.toml"
+            path.write_bytes(content)
+            with self.assertRaises(ConfigurationError):
+                load_settings(path)
 
 
 if __name__ == "__main__":

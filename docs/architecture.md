@@ -15,3 +15,7 @@ directional score -> early warning -> confirmation -> state classifier
 
 Collection, features, classification, and persistence remain separate. The final execution
 object explicitly reports `analysis_only=true` and cannot send an order.
+
+The optional ChatGPT Web handoff consumes the validated analysis output through a focused,
+deterministic projection. It is downstream-only: browser availability and ChatGPT output cannot
+modify collection, validation, stored market state, warning, confirmation, or execution flags.

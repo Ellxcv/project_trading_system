@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mt5-market-engine"
-version = "0.4.0"
+version = "0.5.0"
 description = "Explainable MetaTrader 5 market-context data pipeline"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +13,7 @@ dependencies = []
 [project.optional-dependencies]
 mt5 = ["MetaTrader5>=5.0.45"]
 dev = ["pytest>=8.0", "ruff>=0.9"]
+web = ["playwright>=1.54"]
 
 [project.scripts]
 mt5-market-engine = "mt5_market_engine.cli:main"
