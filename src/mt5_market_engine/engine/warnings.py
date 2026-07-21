@@ -33,6 +33,18 @@ def detect_early_warning(
         bearish_reasons.append("repeated bearish displacement")
     if momentum.get("bullish_displacement_count", 0) >= 2:
         bullish_reasons.append("repeated bullish displacement")
+    internal_break = internal.get("last_event") or {}
+    if internal_break.get("type") == "CHOCH":
+        if internal_break.get("direction") == "BEARISH":
+            bearish_reasons.append("internal bearish CHOCH confirmed on close")
+        elif internal_break.get("direction") == "BULLISH":
+            bullish_reasons.append("internal bullish CHOCH confirmed on close")
+    latest_internal_event = internal.get("latest_event") or {}
+    if latest_internal_event.get("type") == "SWEEP":
+        if latest_internal_event.get("direction") == "BEARISH":
+            bearish_reasons.append("internal bearish liquidity sweep")
+        elif latest_internal_event.get("direction") == "BULLISH":
+            bullish_reasons.append("internal bullish liquidity sweep")
     if trend_health.get("status") in {"WEAKENING", "FAILING"}:
         if external_trend == "BULLISH":
             bearish_reasons.append(f"bullish trend {trend_health['status'].lower()}")

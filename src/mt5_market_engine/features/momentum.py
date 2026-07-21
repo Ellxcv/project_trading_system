@@ -89,9 +89,14 @@ def calculate_momentum(
     )
     tick_imbalance = float(tick_summary.get("tick_imbalance") or 0.0)
 
-    evidence_score = velocity
-    evidence_score += 0.35 * (bullish_displacement - bearish_displacement)
-    evidence_score += 0.25 * tick_imbalance
+    closed_evidence_score = velocity + 0.35 * (bullish_displacement - bearish_displacement)
+    evidence_score = closed_evidence_score + 0.25 * tick_imbalance
+    if closed_evidence_score >= 0.30:
+        closed_direction = "BULLISH"
+    elif closed_evidence_score <= -0.30:
+        closed_direction = "BEARISH"
+    else:
+        closed_direction = "NEUTRAL"
     if evidence_score >= 0.30:
         direction = "BULLISH"
     elif evidence_score <= -0.30:
@@ -115,6 +120,7 @@ def calculate_momentum(
 
     return {
         "direction": direction,
+        "closed_candle_direction": closed_direction,
         "strength": strength,
         "velocity_atr": velocity,
         "lookback_bars": lookback,
@@ -127,4 +133,5 @@ def calculate_momentum(
         "tick_imbalance": tick_imbalance,
         "recent_normalized_changes": recent_normalized_changes,
         "evidence_score": evidence_score,
+        "closed_candle_evidence_score": closed_evidence_score,
     }

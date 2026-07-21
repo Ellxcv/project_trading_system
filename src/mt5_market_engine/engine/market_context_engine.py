@@ -59,8 +59,14 @@ def _reasons(
     reasons: list[str] = []
     external = structure["external"]
     internal = structure["internal"]
-    reasons.append(f"external structure {external.get('trend', 'UNCERTAIN').lower()}")
-    reasons.append(f"internal structure {internal.get('trend', 'UNCERTAIN').lower()}")
+    reasons.append(
+        f"external structure {external.get('trend', 'UNCERTAIN').lower()} "
+        f"({external.get('structure_phase', 'UNKNOWN').lower()})"
+    )
+    reasons.append(
+        f"internal structure {internal.get('trend', 'UNCERTAIN').lower()} "
+        f"({internal.get('structure_phase', 'UNKNOWN').lower()})"
+    )
     reasons.append(
         f"actual momentum {momentum.get('direction', 'NEUTRAL').lower()} "
         f"{float(momentum.get('velocity_atr') or 0.0):.2f} ATR"
@@ -121,11 +127,36 @@ def analyze_market_context(
     internal_candles = closed_candles(snapshot, settings.structure.internal_timeframe)
     momentum_candles = closed_candles(snapshot, settings.structure.momentum_timeframe)
     execution_candles = closed_candles(snapshot, settings.structure.execution_timeframe)
+    tick_size = float(snapshot.get("symbol_specification", {}).get("trade_tick_size") or 0.0)
 
-    context_structure = analyze_structure(context_candles, settings.features, settings.structure)
-    external = analyze_structure(external_candles, settings.features, settings.structure)
-    internal = analyze_structure(internal_candles, settings.features, settings.structure)
-    micro = analyze_structure(execution_candles, settings.features, settings.structure)
+    context_structure = analyze_structure(
+        context_candles,
+        settings.features,
+        settings.structure,
+        settings.structure.context_timeframe,
+        tick_size,
+    )
+    external = analyze_structure(
+        external_candles,
+        settings.features,
+        settings.structure,
+        settings.structure.external_timeframe,
+        tick_size,
+    )
+    internal = analyze_structure(
+        internal_candles,
+        settings.features,
+        settings.structure,
+        settings.structure.internal_timeframe,
+        tick_size,
+    )
+    micro = analyze_structure(
+        execution_candles,
+        settings.features,
+        settings.structure,
+        settings.structure.execution_timeframe,
+        tick_size,
+    )
     structure = _structure_summary(context_structure, external, internal, micro)
     volatility = classify_volatility(internal_candles, settings.features)
     identity = build_market_identity(
@@ -168,7 +199,7 @@ def analyze_market_context(
     output = {
         "analysis_meta": {
             "snapshot_id": snapshot["meta"].get("snapshot_id"),
-            "schema_version": "1.0.0",
+            "schema_version": "1.1.0",
             "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
             "last_closed_momentum_bar": last_bar_time,
         },

@@ -10,6 +10,7 @@ build/
 
 # Local reference project used during architecture review.
 transcript-system/
+decisionDashboard/
 
 data/raw/*
 data/snapshots/*

@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import unittest
 
-from mt5_market_engine.config import FeatureSettings, StructureSettings
+from mt5_market_engine.config import FeatureSettings, PivotSettings, StructureSettings
 from mt5_market_engine.features.momentum import calculate_momentum
 from mt5_market_engine.features.structure import analyze_structure
 
@@ -28,7 +28,7 @@ def candles_from_closes(closes: list[float]) -> list[dict]:
 
 
 class FeatureTests(unittest.TestCase):
-    def test_detects_confirmed_bullish_structure(self) -> None:
+    def test_detects_explicit_higher_high_and_higher_low_labels(self) -> None:
         closes = [
             100,
             99,
@@ -58,9 +58,12 @@ class FeatureTests(unittest.TestCase):
         result = analyze_structure(
             candles_from_closes(closes),
             FeatureSettings(atr_period=3),
-            StructureSettings(pivot_left_bars=2, pivot_right_bars=2),
+            StructureSettings(pivots={"M1": PivotSettings(left_bars=2, right_bars=2)}),
+            "M1",
         )
-        self.assertEqual(result["trend"], "BULLISH")
+        labels = [swing["label"] for swing in result["recent_swings"]]
+        self.assertIn("HH", labels)
+        self.assertIn("HL", labels)
         self.assertGreater(
             result["last_swing_high"]["price"], result["previous_swing_high"]["price"]
         )

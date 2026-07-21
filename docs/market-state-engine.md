@@ -19,7 +19,8 @@ momentum, and M1 microstructure. A state is context, not an entry signal.
 ## Feature groups
 
 - Volatility: Wilder ATR and rolling percentile regime.
-- Structure: confirmed ATR-adaptive pivots, BOS/CHOCH, retest, and protected swing status.
+- Structure: EA-compatible confirmed pivots, optional ATR prominence, explicit swing labels,
+  sequential BOS/CHOCH, retest lifecycle, and protected swing status.
 - Momentum: ATR-normalized velocity, acceleration, efficiency ratio, displacement, and ticks.
 - Trend health: impulse weakening, pullback deepening, failed continuation/breakout, and opposing
   internal pressure.
@@ -31,8 +32,9 @@ All baseline thresholds are configuration values and require historical calibrat
 ## Warning versus confirmation
 
 Early warning can disable new positions following the old trend but never authorizes the
-opposite setup. Confirmation additionally requires internal structure break, aligned persistent
-momentum, a held retest or broken protected swing, and the directional-score threshold.
+opposite setup. Confirmation requires the sequential BOS after CHOCH, aligned persistent
+closed-candle momentum, and the closed-candle directional-score threshold. Tick pressure can
+affect warnings but is excluded from confirmation.
 
 `ALLOW_BUY_SETUP` or `ALLOW_SELL_SETUP` only permits a future setup layer to search for a trigger.
 It does not place or recommend an immediate order.

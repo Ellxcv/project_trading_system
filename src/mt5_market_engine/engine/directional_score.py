@@ -60,6 +60,9 @@ def calculate_directional_score(
         "tick_pressure": tick_score,
     }
     raw_total = sum(contributions.values())
+    closed_candle_total = sum(
+        value for name, value in contributions.items() if name != "tick_pressure"
+    )
     total = clamp(raw_total, -10.0, 10.0)
     if total >= 5:
         classification = "STRONG_BULLISH_PRESSURE"
@@ -74,6 +77,7 @@ def calculate_directional_score(
     return {
         "total": total,
         "raw_total": raw_total,
+        "closed_candle_total": clamp(closed_candle_total, -10.0, 10.0),
         "classification": classification,
         "contributions": contributions,
     }

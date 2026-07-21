@@ -20,6 +20,11 @@ def classify_candidate_state(
     momentum_direction = momentum.get("direction", "NEUTRAL")
     total = float(score["total"])
 
+    if external.get("transition_pending") == "BEARISH":
+        return "TRANSITION_TO_BEARISH"
+    if external.get("transition_pending") == "BULLISH":
+        return "TRANSITION_TO_BULLISH"
+
     if external_trend == "BULLISH":
         if confirmation.get("transition_confirmed") and confirmation.get("direction") == "BEARISH":
             return "TRANSITION_TO_BEARISH"

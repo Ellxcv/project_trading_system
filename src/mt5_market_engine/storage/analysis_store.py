@@ -27,7 +27,7 @@ class AnalysisStore(SnapshotStore):
             return None
         with path.open("r", encoding="utf-8") as handle:
             state = json.load(handle)
-        if state.get("state_schema_version") != "1.0.0":
+        if state.get("state_schema_version") != "1.1.0":
             return None
         return state
 
@@ -40,7 +40,7 @@ class AnalysisStore(SnapshotStore):
             with state_path.open("r", encoding="utf-8") as handle:
                 previous_snapshot_id = json.load(handle).get("last_snapshot_id")
         duplicate_snapshot = previous_snapshot_id == snapshot_id
-        state["state_schema_version"] = "1.0.0"
+        state["state_schema_version"] = "1.1.0"
         state["last_snapshot_id"] = snapshot_id
         latest = self.analysis_dir / "latest.json"
         self._write_json(latest, analysis)

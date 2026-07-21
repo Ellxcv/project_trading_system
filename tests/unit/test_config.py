@@ -4,10 +4,23 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from mt5_market_engine.config import load_settings
+from mt5_market_engine.config import StructureSettings, load_settings
 
 
 class ConfigTests(unittest.TestCase):
+    def test_default_pivot_windows_match_approved_timeframe_settings(self) -> None:
+        settings = StructureSettings()
+        expected = {
+            "M1": (10, 10),
+            "M5": (6, 6),
+            "M15": (3, 3),
+            "H1": (5, 5),
+            "H4": (3, 3),
+        }
+        for timeframe, values in expected.items():
+            pivot = settings.pivot_for(timeframe)
+            self.assertEqual((pivot.left_bars, pivot.right_bars), values)
+
     def test_loads_toml_and_environment_credentials(self) -> None:
         content = b"""[mt5]\nterminal_path="C:/MT5/terminal64.exe"\n[market]\nsymbol="TEST"\ntimeframes=["M1"]\ntick_window_seconds=30\nhistory_days=5\nhistory_limit=10\n[market.candle_counts]\nM1=25\n[storage]\nroot="var"\n"""
         with tempfile.TemporaryDirectory() as directory:

@@ -9,6 +9,13 @@ from .exceptions import ConfigurationError
 
 
 DEFAULT_COUNTS = {"D1": 200, "H4": 400, "H1": 750, "M15": 1000, "M5": 1500, "M1": 2000}
+DEFAULT_PIVOTS = {
+    "M1": (10, 10),
+    "M5": (6, 6),
+    "M15": (3, 3),
+    "H1": (5, 5),
+    "H4": (3, 3),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,17 +53,40 @@ class FeatureSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class PivotSettings:
+    left_bars: int
+    right_bars: int
+
+
+def default_pivot_settings() -> dict[str, PivotSettings]:
+    return {
+        timeframe: PivotSettings(left_bars=values[0], right_bars=values[1])
+        for timeframe, values in DEFAULT_PIVOTS.items()
+    }
+
+
+@dataclass(frozen=True, slots=True)
 class StructureSettings:
     external_timeframe: str = "H1"
     context_timeframe: str = "H4"
     internal_timeframe: str = "M15"
     momentum_timeframe: str = "M5"
     execution_timeframe: str = "M1"
-    pivot_left_bars: int = 3
-    pivot_right_bars: int = 3
+    pivots: dict[str, PivotSettings] = field(default_factory=default_pivot_settings)
+    prominence_enabled: bool = True
     min_prominence_atr: float = 0.50
     break_buffer_atr: float = 0.05
+    break_buffer_ticks: int = 2
+    equal_tolerance_atr: float = 0.03
+    equal_tolerance_ticks: int = 5
     protected_warning_atr: float = 1.0
+    retest_max_bars: int = 12
+
+    def pivot_for(self, timeframe: str) -> PivotSettings:
+        normalized = timeframe.upper()
+        if normalized not in self.pivots:
+            raise ConfigurationError(f"No pivot configuration for timeframe {normalized}")
+        return self.pivots[normalized]
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +149,7 @@ def load_settings(path: str | Path) -> Settings:
     storage_raw = raw.get("storage", {})
     feature_raw = raw.get("features", {})
     structure_raw = raw.get("structure", {})
+    pivots_raw = structure_raw.get("pivots", {})
     engine_raw = raw.get("engine", {})
     symbol = str(market_raw.get("symbol", "XAUUSD")).strip()
     timeframes = tuple(str(item).upper() for item in market_raw.get("timeframes", DEFAULT_COUNTS))
@@ -132,6 +163,19 @@ def load_settings(path: str | Path) -> Settings:
 
     login_raw = os.getenv("MT5_LOGIN", "").strip()
     login = _positive_int(login_raw, "MT5_LOGIN") if login_raw else None
+    pivot_settings: dict[str, PivotSettings] = {}
+    for timeframe, defaults in DEFAULT_PIVOTS.items():
+        pivot_raw = pivots_raw.get(timeframe, {})
+        pivot_settings[timeframe] = PivotSettings(
+            left_bars=_positive_int(
+                pivot_raw.get("left_bars", defaults[0]),
+                f"structure.pivots.{timeframe}.left_bars",
+            ),
+            right_bars=_positive_int(
+                pivot_raw.get("right_bars", defaults[1]),
+                f"structure.pivots.{timeframe}.right_bars",
+            ),
+        )
     return Settings(
         market=MarketSettings(
             symbol=symbol,
@@ -213,12 +257,8 @@ def load_settings(path: str | Path) -> Settings:
             internal_timeframe=str(structure_raw.get("internal_timeframe", "M15")).upper(),
             momentum_timeframe=str(structure_raw.get("momentum_timeframe", "M5")).upper(),
             execution_timeframe=str(structure_raw.get("execution_timeframe", "M1")).upper(),
-            pivot_left_bars=_positive_int(
-                structure_raw.get("pivot_left_bars", 3), "structure.pivot_left_bars"
-            ),
-            pivot_right_bars=_positive_int(
-                structure_raw.get("pivot_right_bars", 3), "structure.pivot_right_bars"
-            ),
+            pivots=pivot_settings,
+            prominence_enabled=bool(structure_raw.get("prominence_enabled", True)),
             min_prominence_atr=_number(
                 structure_raw.get("min_prominence_atr", 0.50),
                 "structure.min_prominence_atr",
@@ -229,10 +269,27 @@ def load_settings(path: str | Path) -> Settings:
                 "structure.break_buffer_atr",
                 0.0,
             ),
+            break_buffer_ticks=_positive_int(
+                structure_raw.get("break_buffer_ticks", 2),
+                "structure.break_buffer_ticks",
+            ),
+            equal_tolerance_atr=_number(
+                structure_raw.get("equal_tolerance_atr", 0.03),
+                "structure.equal_tolerance_atr",
+                0.0,
+            ),
+            equal_tolerance_ticks=_positive_int(
+                structure_raw.get("equal_tolerance_ticks", 5),
+                "structure.equal_tolerance_ticks",
+            ),
             protected_warning_atr=_number(
                 structure_raw.get("protected_warning_atr", 1.0),
                 "structure.protected_warning_atr",
                 0.0,
+            ),
+            retest_max_bars=_positive_int(
+                structure_raw.get("retest_max_bars", 12),
+                "structure.retest_max_bars",
             ),
         ),
         engine=EngineSettings(

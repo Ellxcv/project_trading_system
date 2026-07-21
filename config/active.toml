@@ -42,11 +42,34 @@ context_timeframe = "H4"
 internal_timeframe = "M15"
 momentum_timeframe = "M5"
 execution_timeframe = "M1"
-pivot_left_bars = 3
-pivot_right_bars = 3
+prominence_enabled = true
 min_prominence_atr = 0.50
 break_buffer_atr = 0.05
+break_buffer_ticks = 2
+equal_tolerance_atr = 0.03
+equal_tolerance_ticks = 5
 protected_warning_atr = 1.0
+retest_max_bars = 12
+
+[structure.pivots.M1]
+left_bars = 10
+right_bars = 10
+
+[structure.pivots.M5]
+left_bars = 6
+right_bars = 6
+
+[structure.pivots.M15]
+left_bars = 3
+right_bars = 3
+
+[structure.pivots.H1]
+left_bars = 5
+right_bars = 5
+
+[structure.pivots.H4]
+left_bars = 3
+right_bars = 3
 
 [engine]
 transition_entry_score = 5.0

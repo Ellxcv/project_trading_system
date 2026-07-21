@@ -44,7 +44,7 @@ def analyze_trend_health(
     opposing_momentum = (trend == "BULLISH" and momentum.get("direction") == "BEARISH") or (
         trend == "BEARISH" and momentum.get("direction") == "BULLISH"
     )
-    breakout_failed = external.get("retest_status") == "FAILED_BREAKOUT"
+    breakout_failed = bool(external.get("failed_breakout"))
     protected_threatened = external.get("protected_status") in {
         "WATCH",
         "THREATENED",

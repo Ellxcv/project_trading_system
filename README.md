@@ -12,7 +12,9 @@ and transition confirmation—not direct signals or order execution.
 - Collect account state, open positions, pending orders, and recent deals.
 - Validate timestamp awareness, candle ordering, duplicate bars, OHLC integrity, and spread.
 - Write `latest.json` atomically and append an immutable JSONL history.
-- Detect ATR-adaptive confirmed swings, structure events, and protected swings.
+- Detect EA-compatible, timeframe-specific confirmed pivots with optional ATR prominence.
+- Label HH/HL/LH/LL/EH/EL and process BOS/CHOCH sequentially.
+- Track liquidity sweeps, retest lifecycle, failed breakouts, and protected swings.
 - Measure actual momentum, displacement, efficiency, and trend health.
 - Produce an explainable directional score and multi-stage market state.
 - Persist hysteresis without counting repeated analysis of the same closed candle.
